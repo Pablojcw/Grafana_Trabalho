@@ -1,0 +1,92 @@
+const toArray = (vals) => {
+  if (!vals) return [];
+  if (Array.isArray(vals)) return vals;
+  if (typeof vals.toArray === 'function') return vals.toArray();
+  try { return Array.from(vals); } catch { return []; }
+};
+
+const findFieldByType = (series, type) =>
+  series.fields?.find((f) => f.type === type);
+
+
+const getColorByValue = (val) => {
+  if (val > 30) return '#e74c3c';
+  if (val > 20) return '#2c3e50';
+  if (val > 15) return '#f1c40f';
+  return '#2ecc71';
+};
+
+
+const frames = Array.isArray(data?.series) ? data.series : [];
+
+
+const buildPieSeries = (frame, idx) => {
+  const numField = findFieldByType(frame, 'number');
+  const values = toArray(numField?.values);
+
+  return {
+    name: frame.refId || numField?.name || `Série ${idx + 1}`,
+    type: 'pie',
+    radius: ['35%', '70%'],
+    center: ['50%', '50%'],
+    roseType: false,
+    itemStyle: {
+      borderRadius: 8,
+      borderColor: '#fff',
+      borderWidth: 2,
+      shadowBlur: 12,
+      shadowColor: 'rgba(0,0,0,0.2)',
+    },
+    label: {
+      show: true,
+      formatter: '{b}: {c}',
+      color: '#fff',
+      fontSize: 11,
+      fontWeight: 'bold',
+    },
+    labelLine: {
+      smooth: true,
+      length: 12,
+      length2: 8,
+      lineStyle: { color: '#aaa' },
+    },
+    data: values.map((v, i) => ({
+      value: v,
+      name: `Item ${i + 1}`,
+      itemStyle: { color: getColorByValue(v) },
+    })),
+    animationType: 'scale',
+    animationEasing: 'elasticOut',
+    animationDelay: (i) => Math.random() * 200,
+  };
+};
+
+const series = frames.map(buildPieSeries);
+
+return {
+  backgroundColor: 'transparent',
+  animation: true,
+
+  tooltip: {
+    trigger: 'item',
+    backgroundColor: 'rgba(50,50,50,0.85)',
+    borderRadius: 8,
+    padding: 10,
+    textStyle: { color: '#fff', fontSize: 12 },
+    formatter: (p) => `${p.name}<br/>Valor: <b>${p.value}</b>`,
+  },
+
+  legend: {
+    orient: 'horizontal',
+    right: 750,
+    top: 'center',
+    textStyle: {
+      color: '#aaa',
+      fontSize: 10
+    },
+    icon: 'circle',
+
+  },
+
+  series,
+};
